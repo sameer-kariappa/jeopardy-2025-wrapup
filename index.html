@@ -6,7 +6,17 @@
 <title>2025 Wrap Up! Jeopardy</title>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="locked">
+<div id="lock" class="lock">
+  <img class="logo" src="media/image13.jpg" alt="">
+  <form id="lock-form" class="setup-card">
+    <h1>2025 Wrap Up!</h1>
+    <p class="muted">Enter the password to play.</p>
+    <input id="lock-pw" type="password" autocomplete="current-password" placeholder="Password">
+    <button class="btn primary" type="submit">Unlock</button>
+    <p id="lock-err" class="lock-err" role="alert"></p>
+  </form>
+</div>
 <main id="app">
 
   <!-- Setup -->
@@ -144,7 +154,7 @@
 <audio id="sfx-timesup" src="media/timesup.wav" preload="auto"></audio>
 <audio id="sfx-reveal" src="media/reveal.wav" preload="auto"></audio>
 
-<script src="questions.js"></script>
-<script src="game.js"></script>
+<script src="questions.enc.js"></script>
+<script src="lock.js"></script>
 </body>
 </html>

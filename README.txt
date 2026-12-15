@@ -25,4 +25,7 @@ Enter / Esc = back to the board after the answer   F = fullscreen
 EDITING QUESTIONS
 All questions, answers and media file names are in questions.js. Open it in any text editor,
 change the text between the quotes, save, and refresh the browser.
+PASSWORD LOCK: the page asks for a password. After editing questions.js, run
+  python3 encrypt.py
+in this folder (it asks for the password), then refresh. Only the encrypted copy goes online.
 Timer length: change "timerSeconds" at the top of questions.js. Hint cost: change "hintPenalty".
