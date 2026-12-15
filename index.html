@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2025 Wrap Up! Jeopardy</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+
+  <!-- Setup -->
+  <section id="screen-setup" class="screen">
+    <img class="logo" src="media/image13.jpg" alt="Jeopardy! 2025 Wrap Up">
+    <div class="setup-card">
+      <h1>2025 Wrap Up!</h1>
+      <div class="team-inputs">
+        <label>Team 1 <input id="team1" maxlength="24" placeholder="Team 1"></label>
+        <label>Team 2 <input id="team2" maxlength="24" placeholder="Team 2"></label>
+      </div>
+      <div class="setup-buttons">
+        <button id="btn-trial" class="btn ghost">Play trial round</button>
+        <button id="btn-start" class="btn primary">Start game</button>
+      </div>
+      <details class="rules">
+        <summary>Rules</summary>
+        <ul>
+          <li>Two teams take turns picking a category and value.</li>
+          <li>You have <b class="js-secs">75</b> seconds to lock in your answer.</li>
+          <li>Correct: full points. Wrong or pass: the other team can steal for half.</li>
+          <li>AI or Real can't be passed: the team that picks it must answer, and there's no steal.</li>
+          <li>Double Jeopardy: each team can use it <b class="js-dj">3</b> times. Correct: 2x points. Wrong: lose 0.5x. No passes, no steal.</li>
+          <li>No Final Jeopardy. Most points at the end wins.</li>
+        </ul>
+      </details>
+      <p id="resume-note" class="muted hidden">A saved game was found. <button id="btn-resume" class="linkbtn">Resume it</button></p>
+    </div>
+  </section>
+
+  <!-- Board -->
+  <section id="screen-board" class="screen hidden">
+    <div class="board-top">
+      <div id="turn-banner" class="turn-banner"></div>
+    </div>
+    <div id="board" class="board"></div>
+  </section>
+
+  <!-- Clue -->
+  <section id="screen-clue" class="screen hidden">
+    <div class="clue-head">
+      <div class="clue-meta"><span id="clue-cat"></span> · <span id="clue-val"></span> <span id="clue-dj" class="dj-badge hidden">DOUBLE JEOPARDY</span></div>
+      <div id="clue-who" class="clue-who"></div>
+    </div>
+
+    <!-- Pre-clue: choose Double Jeopardy -->
+    <div id="preclue" class="preclue">
+      <p class="preclue-team"><span id="pre-team"></span>, do you want to play Double Jeopardy?</p>
+      <p class="muted" id="pre-left"></p>
+      <div class="row">
+        <button id="btn-dj-yes" class="btn gold">Yes, Double Jeopardy</button>
+        <button id="btn-dj-no" class="btn primary">No, show the question</button>
+      </div>
+      <div class="row small">
+        <span class="muted">Wrong team up?</span>
+        <button id="btn-switch-team" class="linkbtn">Switch team</button>
+        <button id="btn-cancel-clue" class="linkbtn">Back to board</button>
+      </div>
+    </div>
+
+    <!-- Clue body -->
+    <div id="clue-body" class="clue-body hidden">
+      <div id="clue-tag" class="clue-tag"></div>
+      <h2 id="clue-prompt" class="clue-prompt"></h2>
+      <p id="clue-text" class="clue-text"></p>
+      <div id="clue-media" class="media-row"></div>
+      <div id="clue-hint" class="hint hidden"></div>
+    </div>
+
+    <!-- Answer body -->
+    <div id="answer-body" class="answer-body hidden">
+      <div class="answer-label">Answer</div>
+      <h2 id="answer-text" class="answer-text"></h2>
+      <div id="answer-media" class="media-row"></div>
+      <p id="answer-link" class="answer-link"></p>
+      <p id="answer-result" class="answer-result"></p>
+    </div>
+
+    <div class="clue-foot">
+      <div id="timer" class="timer hidden">
+        <div class="timer-ring"><span id="timer-num">75</span></div>
+        <div class="timer-btns">
+          <button id="btn-pause" class="btn small ghost">Pause</button>
+          <button id="btn-restart" class="btn small ghost">Restart</button>
+        </div>
+      </div>
+      <div id="judge" class="judge hidden">
+        <button id="btn-hint" class="btn ghost hidden">Show hint</button>
+        <button id="btn-correct" class="btn green">Correct</button>
+        <button id="btn-wrong" class="btn red">Wrong</button>
+        <button id="btn-pass" class="btn ghost">Pass</button>
+        <button id="btn-reveal" class="btn ghost">Reveal answer</button>
+      </div>
+      <div id="after" class="judge hidden">
+        <button id="btn-board" class="btn primary">Back to board</button>
+      </div>
+    </div>
+    <div id="timesup" class="timesup hidden">TIME'S UP!</div>
+  </section>
+
+  <!-- End -->
+  <section id="screen-end" class="screen hidden">
+    <h1 class="end-title">Time to count the money!</h1>
+    <div id="end-scores" class="end-scores"></div>
+    <h2 id="end-winner" class="end-winner"></h2>
+    <button id="btn-newgame" class="btn primary">New game</button>
+  </section>
+
+</main>
+
+<!-- Scoreboard (always visible after setup) -->
+<footer id="scoreboard" class="scoreboard hidden">
+  <div class="team" data-team="0">
+    <div class="team-name"></div>
+    <div class="team-score"></div>
+    <div class="team-dj"></div>
+    <div class="adjust"><button data-adj="-100">−100</button><button data-adj="100">+100</button></div>
+  </div>
+  <div class="sb-mid">
+    <button id="btn-undo" class="btn small ghost" title="Undo last scoring action">Undo</button>
+    <button id="btn-full" class="btn small ghost" title="Fullscreen (F)">Fullscreen</button>
+    <button id="btn-reset" class="btn small ghost">Reset</button>
+  </div>
+  <div class="team" data-team="1">
+    <div class="team-name"></div>
+    <div class="team-score"></div>
+    <div class="team-dj"></div>
+    <div class="adjust"><button data-adj="-100">−100</button><button data-adj="100">+100</button></div>
+  </div>
+</footer>
+
+<div id="lightbox" class="lightbox hidden"><img alt=""></div>
+
+<audio id="sfx-beep" src="media/beep.wav" preload="auto"></audio>
+<audio id="sfx-timesup" src="media/timesup.wav" preload="auto"></audio>
+<audio id="sfx-reveal" src="media/reveal.wav" preload="auto"></audio>
+
+<script src="questions.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
