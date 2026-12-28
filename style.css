@@ -80,6 +80,7 @@ body:not(.phone) .phone-only, body:not(.portrait) .portrait-only, .can-not-full 
 .clue-words { width: 100%; display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--vh)); }
 .clue-words:not(:has(> :not(:empty))) { display: none; }
 .clue-prompt { margin: 0; font-weight: 400; font-size: calc(calc(4.4 * var(--vh)) * var(--k)); line-height: 1.4; max-width: 80%; white-space: pre-line; text-wrap: balance; }
+.clue-prompt.left { text-align: left; max-width: 90%; text-wrap: wrap; }
 .clue-bullets { margin: 0; padding: 0; list-style: none; display: grid; gap: calc(1.4 * var(--vh)) calc(5 * var(--vw)); text-align: left; font-size: calc(calc(3.9 * var(--vh)) * var(--k)); font-weight: 400; }
 .clue-bullets.two { grid-template-columns: auto auto; }
 .clue-bullets li { padding-left: 1.1em; position: relative; }
@@ -96,13 +97,11 @@ body:not(.phone) .phone-only, body:not(.portrait) .portrait-only, .can-not-full 
 .media.has-audio { flex: 0 0 auto; min-height: 0; padding: calc(3 * var(--vh)) 0; }
 .media-row { flex: 1 1 0; min-height: 0; width: 100%; display: flex; gap: calc(1.5 * var(--vw)); justify-content: center; align-items: center; container-type: size; }
 .media.has-audio .media-row { container-type: normal; flex: 0 0 auto; }
-.media-row.song-row { container-type: normal; flex: 0 0 auto; }
-.song-row .audio-box { flex-direction: row; justify-content: center; }
-.song-row .replay { font-size: calc(2.6 * var(--vh)); }
 .media-item { --ar: 1.5; --max: 9999px; position: relative; flex: var(--ar) 1 0; min-width: 0; aspect-ratio: var(--ar); max-width: min(100cqh * var(--ar), var(--max)); }
 .media-item img, .media-item video, .media-item iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.4); }
 .media-item img { cursor: zoom-in; }
 .media-item img.round { border-radius: 50%; }
+.media-item img.cutout { border-radius: 0; box-shadow: none; }
 .media-item iframe { background: #000; }
 .media-label { position: absolute; top: .5rem; left: .5rem; background: rgba(0,0,0,.75); padding: .2em .6em; border-radius: 6px; font-weight: 800; font-size: clamp(.9rem, calc(2.2 * var(--vh)), 1.4rem); }
 .yt-fallback { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem; background: rgba(0,0,0,.45); border-radius: 8px; color: #fff; font-weight: 700; font-size: clamp(1rem, calc(2.6 * var(--vh)), 1.6rem); text-align: center; text-decoration: none; padding: 1rem; }
@@ -122,9 +121,10 @@ body:not(.phone) .phone-only, body:not(.portrait) .portrait-only, .can-not-full 
 .hint { background: rgba(0,0,0,.3); border-radius: 12px; padding: .6rem 1rem; font-size: clamp(1rem, calc(3 * var(--vh)), 2rem); font-weight: 500; max-height: calc(30 * var(--vh)); display: flex; gap: 1rem; align-items: center; }
 .hint.has-review { font-weight: 400; width: 100%; max-height: none; padding: 0; background: none; justify-content: center; }
 .hint img { max-height: calc(26 * var(--vh)); border-radius: 6px; cursor: zoom-in; }
-/* A picture hint needs room next to the question's own pictures */
-.clue-body:has(> .hint:not(.hidden) > img) .media { min-height: 28%; }
 .answer-text { margin: 0; font-size: calc(calc(5.6 * var(--vh)) * var(--k)); line-height: 1.2; max-width: 92%; text-wrap: balance; }
+.answer-extra { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; }
+.answer-extra:empty { display: none; }
+.answer-extra a { text-decoration: none; display: inline-flex; align-items: center; }
 .answer-body.side { display: grid; grid-template-columns: 1.7fr 1fr; grid-template-rows: 1fr auto auto auto auto 1fr; column-gap: calc(3 * var(--vw)); }
 .answer-body.side > * { grid-column: 1; justify-self: center; }
 .answer-body.side .media { grid-column: 2; grid-row: 1 / -1; height: 70%; align-self: center; }
@@ -248,15 +248,17 @@ html:has(body.portrait) { font-size: 28px; }
 .portrait .timer-ring { width: 100px; height: 100px; font-size: 1.4rem; }
 .portrait .timer-btns .btn { min-height: 84px; }
 .portrait .clue-prompt, .portrait .answer-text { max-width: 100%; }
+.portrait .clue-prompt.left { font-size: calc(4 * var(--vh) * var(--k)); }
 .portrait .review { width: 100%; }
 .portrait .clue-bullets { gap: calc(1.4 * var(--vh)) 40px; }
 .portrait .clue-body.side, .portrait .answer-body.side { display: flex; }
 .portrait .clue-body.side .media, .portrait .answer-body.side .media { height: auto; min-height: 45%; align-self: auto; }
 .portrait .answer-body.side .answer-text { font-size: calc(10 * var(--vh) * var(--k)); }
 .portrait .hint { max-height: none; }
+.portrait .answer-extra .btn { min-height: 84px; }
 /* Two pictures go one above the other */
-.portrait .media-row:not(.song-row, .keep-row):has(> :nth-child(2):last-child) { flex-direction: column; gap: 14px; }
-.portrait .media-row:not(.song-row, .keep-row):has(> :nth-child(2):last-child) > .media-item { flex: none; width: min(100cqw, (50cqh - 7px) * var(--ar), var(--max)); max-width: none; }
+.portrait .media-row:not(.keep-row):only-child:has(> :nth-child(2):last-child) { flex-direction: column; gap: 14px; }
+.portrait .media-row:not(.keep-row):only-child:has(> :nth-child(2):last-child) > .media-item { flex: none; width: min(100cqw, (50cqh - 7px) * var(--ar), var(--max)); max-width: none; }
 .portrait .team-inputs input { width: 380px; }
 .portrait .end-scores { flex-direction: column; gap: 30px; }
 .portrait .log-card { padding: 1rem; }

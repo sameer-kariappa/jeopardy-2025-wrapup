@@ -19,6 +19,7 @@ HOST CONTROLS
 - host.html is your answer sheet, with the scoring rules. It's only on your computer, not online.
   Print it, or keep it off the TV.
 - Click a tile to show its question. Wrong tile? "Back to board" at the top right leaves it unplayed.
+- "Back to question" on an answer shows the question again to reread. Scores and the timer don't change.
 - "Switch team" above the board changes who is up.
 - The 75-second timer starts when the question appears. A beep plays at 10 seconds left.
 - Correct = full points. Wrong or Pass = the other team can steal for half (new 75 seconds).
@@ -27,13 +28,14 @@ HOST CONTROLS
   Correct = double points. Wrong or no answer = lose half the normal value, then the other team can
   steal for half the normal value and loses nothing if wrong. Press it again to cancel.
 - Hints (Records $1000, Viral $600, Viral $800): showing one takes $200 off that question's value.
-- Songs play by themselves, and again with the answer. "Play again" replays them.
+- Songs play by themselves and keep playing with the answer. "Pause song" stops them.
 - The +50 / -50 buttons add custom points. Undo reverses the last scoring step.
 - "Points log" lists where each team's points came from.
 - The game saves itself after every step. If the browser closes, open it again and click "Resume it".
 
 KEYBOARD
 Space = pause/resume timer   C = correct   W = wrong   P = pass   R = reveal answer
+Q = back to the question, from the answer
 Enter / Esc = back to the board after the answer   F = fullscreen   L = points log
 (After clicking a video, click the blue background once so the keys work again.)
 

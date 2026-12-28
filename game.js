@@ -185,6 +185,7 @@
     $("#clue-body").classList.add("hidden");
     $("#answer-body").classList.add("hidden");
     $("#after").classList.add("hidden");
+    $("#reread").classList.add("hidden");
     $("#judge").classList.add("hidden");
     $("#timer").classList.add("hidden");
     $("#timesup").classList.add("hidden");
@@ -211,6 +212,7 @@
     $("#clue-toptag").textContent = q.topTag || "";
     $("#clue-tag").textContent = q.tag || "";
     $("#clue-prompt").textContent = q.prompt || "";
+    $("#clue-prompt").classList.toggle("left", q.align === "left");
     fillReview($("#clue-review"), q.review);
     fillBullets($("#clue-bullets"), q.bullets || []);
     $("#clue-credit").textContent = q.credit || "";
@@ -253,8 +255,11 @@
     if (q.hintText) { const s = document.createElement("span"); s.textContent = "Hint: " + q.hintText; h.appendChild(s); }
     h.classList.toggle("has-review", !!q.hintReview);
     if (q.hintReview) { const d = document.createElement("div"); d.className = "review"; fillReview(d, q.hintReview); h.appendChild(d); }
-    (q.hintMedia || []).forEach((m) => { const img = document.createElement("img"); img.onload = fit; setSrc(img, m.src); img.alt = "Hint"; img.onclick = () => zoom(m.src); h.appendChild(img); });
-    h.classList.remove("hidden");
+    // On a wide screen, a hint picture joins the question's own pictures, so the text can stay large.
+    const row = $("#clue-media .media-row:last-child img") && !document.body.classList.contains("portrait") && $("#clue-media .media-row:last-child");
+    if (row && q.hintMedia) q.hintMedia.forEach((m) => row.appendChild(mediaItem(m)));
+    else (q.hintMedia || []).forEach((m) => { const img = document.createElement("img"); img.onload = fit; setSrc(img, m.src); img.alt = "Hint"; img.onclick = () => zoom(m.src); h.appendChild(img); });
+    h.classList.toggle("hidden", !h.childNodes.length);
     fit();
     $("#btn-hint").classList.add("hidden");
     if (!C.trial) { C.hintUsed = true; updateValueLabel(); setWho(); }
@@ -334,7 +339,7 @@
 
   function finish(resultText, snapped) {
     stopTimer();
-    $$("#clue-media audio, #clue-media video").forEach((m) => m.pause());
+    if (!C.q.answerSong) $$("#clue-media audio, #clue-media video").forEach((m) => m.pause());
     C.phase = "answer";
     resultText = (C.x2Wrong || "") + resultText;
     if (!C.trial) {
@@ -352,6 +357,7 @@
     $("#answer-note").textContent = C.q.answerNote || "";
     $("#answer-credit").textContent = C.q.answerCredit || "";
     fillMedia($("#answer-media"), C.q.answerMedia || []);
+    fillExtra(C.q);
     $("#answer-result").textContent = C.trial ? "Practice round: no points" : resultText;
     $("#answer-body").classList.toggle("side", C.q.answerLayout === "side");
     $("#answer-body").classList.remove("hidden");
@@ -359,11 +365,52 @@
     $("#btn-board").textContent = C.trial ? "Go to the board" : (isOver() ? "See final scores" : "Back to board");
     setWho(); renderScores();
     fit();
-    // Music answers replay the song. The reveal sound would talk over it, or over a video that starts by itself.
-    const song = $("#answer-media audio");
-    if (song) song.play().catch(() => {});
-    else if (!(C.q.answerMedia || []).some((m) => m.autoplay)) play("#sfx-reveal");
+    // The reveal sound would talk over a song, or a video that starts by itself.
+    if (!C.q.answerSong && !(C.q.answerMedia || []).some((m) => m.autoplay)) play("#sfx-reveal");
   }
+
+  // The question's song keeps playing on the answer slide, over and over, with a button to
+  // pause it. The link opens YouTube in a new tab.
+  function fillExtra(q) {
+    const box = $("#answer-extra"), a = $("#clue-media audio");
+    box.innerHTML = "";
+    if (q.answerSong && a) {
+      const b = document.createElement("button");
+      b.className = "btn gold";
+      const label = () => { b.textContent = a.paused ? "▶ Play song" : "❚❚ Pause song"; };
+      a.onplay = a.onpause = label;
+      b.onclick = () => { if (a.paused) a.play().catch(() => {}); else a.pause(); };
+      a.loop = true;
+      if (a.paused) a.play().catch(() => {});
+      label();
+      box.appendChild(b);
+    }
+    if (q.answerLink) {
+      const l = document.createElement("a");
+      l.className = "btn ghost"; l.href = q.answerLink.url; l.target = "_blank"; l.rel = "noopener";
+      l.textContent = q.answerLink.text + " ↗";
+      l.onclick = () => { if (a) a.pause(); }; // so the two don't play over each other
+      box.appendChild(l);
+    }
+  }
+
+  // Read the question again after the answer. The result, scores and timer are already settled,
+  // so this only switches between the two slides. A song plays on through both.
+  function reread(on) {
+    if (!C || C.phase !== "answer") return;
+    C.rereading = on;
+    if (!on) $$("#clue-media video").forEach((v) => v.pause());
+    const media = C.q.answerMedia || [];
+    // YouTube can't be paused like a normal video, so take it out and put it back.
+    if (media.some((m) => m.type === "youtube")) fillMedia($("#answer-media"), on ? [] : media);
+    $("#clue-body").classList.toggle("hidden", !on);
+    $("#reread").classList.toggle("hidden", !on);
+    $("#answer-body").classList.toggle("hidden", on);
+    $("#after").classList.toggle("hidden", on);
+    fit();
+  }
+  $("#btn-reread").onclick = () => reread(true);
+  $("#btn-reanswer").onclick = () => reread(false);
 
   $("#btn-board").onclick = backToBoard;
   // Emptying the boxes also stops YouTube, which can't be paused like a normal video.
@@ -421,11 +468,7 @@
   // ---------- media ----------
   function fillMedia(box, list, rows) {
     box.innerHTML = "";
-    const songs = list.filter((m) => m.type === "audio");
-    box.className = "media" + (list.length ? "" : " hidden") + (songs.length && songs.length === list.length ? " has-audio" : "");
-    // A song that comes with pictures goes in its own row below them.
-    if (songs.length < list.length) list = list.filter((m) => m.type !== "audio");
-    else songs.length = 0;
+    box.className = "media" + (list.length ? "" : " hidden") + (list.some((m) => m.type === "audio") ? " has-audio" : "");
     const per = Math.ceil(list.length / (rows || 1));
     for (let i = 0; i < list.length; i += per) {
       const row = document.createElement("div");
@@ -434,12 +477,6 @@
       list.slice(i, i + per).forEach((m) => row.appendChild(mediaItem(m)));
       box.appendChild(row);
     }
-    songs.forEach((m) => {
-      const row = document.createElement("div");
-      row.className = "media-row song-row";
-      row.appendChild(audioItem(m));
-      box.appendChild(row);
-    });
   }
   function mediaItem(m) {
     if (m.type === "audio") return audioItem(m);
@@ -463,6 +500,7 @@
       const img = document.createElement("img");
       img.alt = "";
       if (m.round) img.className = "round";
+      if (m.cutout) img.className = "cutout"; // a picture with a see-through background
       img.onload = () => size(img.naturalWidth, img.naturalHeight, img.naturalWidth * 2.6);
       img.onclick = () => zoom(m.src);
       setSrc(img, m.src);
@@ -485,7 +523,7 @@
     if (clips[m.src]) a.src = clips[m.src];
     else {
       setSrc(a, m.src);
-      if (window.openMedia) a.addEventListener("loadedmetadata", () => { if (C && C.phase === "ask") a.play().catch(() => {}); }, { once: true });
+      if (window.openMedia) a.addEventListener("loadedmetadata", () => { if (C && (C.phase === "ask" || C.q.answerSong)) a.play().catch(() => {}); }, { once: true });
     }
     a.controls = true; a.preload = "auto";
     const b = document.createElement("button");
@@ -640,17 +678,20 @@
     if (k === "l" && S && $("#screen-setup").classList.contains("hidden")) return openLog();
     if (k === "escape") {
       if (!$("#lightbox").classList.contains("hidden")) { $("#lightbox").classList.add("hidden"); return; }
-      if (C && C.phase === "answer") backToBoard();
+      if (C && C.rereading) reread(false);
+      else if (C && C.phase === "answer") backToBoard();
       return;
     }
     if (k === "f") return toggleFull();
     if (!C) return;
+    if (C.rereading) { if (k === "r" || k === "enter") { e.preventDefault(); reread(false); } return; }
+    if (k === "q" && C.phase === "answer") return reread(true);
     if (k === " ") { e.preventDefault(); togglePause(); }
     else if (k === "r" && !$("#btn-reveal").classList.contains("hidden") && !$("#judge").classList.contains("hidden")) $("#btn-reveal").click();
     else if (k === "c" && !$("#btn-correct").classList.contains("hidden") && !$("#judge").classList.contains("hidden")) $("#btn-correct").click();
     else if (k === "w" && !$("#btn-wrong").classList.contains("hidden") && !$("#judge").classList.contains("hidden")) $("#btn-wrong").click();
     else if (k === "p" && !$("#btn-pass").classList.contains("hidden") && !$("#judge").classList.contains("hidden")) $("#btn-pass").click();
-    else if (k === "enter" && C.phase === "answer") backToBoard();
+    else if (k === "enter" && C.phase === "answer" && document.activeElement !== $("#btn-reread")) backToBoard();
   });
 
   function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }

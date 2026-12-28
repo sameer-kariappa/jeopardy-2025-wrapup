@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="media/icon-180.png">
 <meta name="robots" content="noindex">
 <title>2025 Wrap Up! Jeopardy</title>
-<link rel="stylesheet" href="style.css?v=7247adc0">
+<link rel="stylesheet" href="style.css?v=5f78b9d4">
 </head>
 <body class="locked">
 <div id="lock">
@@ -95,6 +95,7 @@
       <div id="answer-media" class="media"></div>
       <h2 id="answer-text" class="answer-text"></h2>
       <p id="answer-note" class="answer-note"></p>
+      <div id="answer-extra" class="answer-extra"></div>
       <div id="answer-credit" class="credit"></div>
       <p id="answer-result" class="answer-result"></p>
     </div>
@@ -115,7 +116,11 @@
         <button id="btn-reveal" class="btn ghost">Reveal answer</button>
       </div>
       <div id="after" class="judge hidden">
+        <button id="btn-reread" class="btn ghost">Back to question</button>
         <button id="btn-board" class="btn primary">Back to board</button>
+      </div>
+      <div id="reread" class="judge hidden">
+        <button id="btn-reanswer" class="btn primary">Reveal answer</button>
       </div>
     </div>
     <div id="timesup" class="timesup hidden">TIME'S UP!</div>
@@ -175,7 +180,7 @@
 <audio id="sfx-timesup" src="media/timesup.wav" preload="auto"></audio>
 <audio id="sfx-reveal" src="media/reveal.wav" preload="auto"></audio>
 
-<script src="questions.enc.js?v=7247adc0"></script>
-<script src="lock.js?v=7247adc0"></script>
+<script src="questions.enc.js?v=5f78b9d4"></script>
+<script src="lock.js?v=5f78b9d4"></script>
 </body>
 </html>
