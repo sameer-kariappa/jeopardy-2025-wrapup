@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="media/icon-180.png">
 <meta name="robots" content="noindex">
 <title>2025 Wrap Up! Jeopardy</title>
-<link rel="stylesheet" href="style.css?v=5f78b9d4">
+<link rel="stylesheet" href="style.css?v=00af52aa">
 </head>
 <body class="locked">
 <div id="lock">
@@ -41,21 +41,10 @@
       <div class="setup-buttons">
         <button id="btn-trial" class="btn ghost">Play trial round</button>
         <button id="btn-start" class="btn primary">Start game</button>
+        <button id="btn-howto" class="btn ghost">How to play</button>
         <button id="btn-full2" class="btn ghost phone-only">Full screen</button>
       </div>
       <p class="muted portrait-only">Turn your phone sideways to see the game like on a computer.</p>
-      <details class="rules">
-        <summary>Rules</summary>
-        <ul>
-          <li>Two teams take turns picking a category and value.</li>
-          <li>You have <b class="js-secs">75</b> seconds to lock in your answer.</li>
-          <li>Correct: full points. Wrong or pass: the other team can steal for half.</li>
-          <li>AI or Real can't be passed: the team that picks it must answer, and there's no steal.</li>
-          <li>Hints: using one takes $200 off the question's value.</li>
-          <li class="js-dj-rule">Double Jeopardy: press <b>Use x2</b> before picking a question. Each team can use it <b class="js-dj">3</b> times. Correct: double points. Wrong or no answer: lose half the normal value, then the other team can steal for half the normal value, with nothing to lose.</li>
-          <li>No Final Jeopardy. Most points at the end wins.</li>
-        </ul>
-      </details>
       <p id="resume-note" class="muted hidden">A saved game was found. <button id="btn-resume" class="linkbtn">Resume it</button></p>
     </div>
   </section>
@@ -65,6 +54,8 @@
     <div class="board-top">
       <div id="turn-banner" class="turn-banner"></div>
       <button id="btn-x2" class="btn x2 hidden"></button>
+      <button id="btn-howto2" class="btn small ghost">How to play</button>
+      <button id="btn-end" class="btn small ghost" title="Go to the final scores now">End game</button>
     </div>
     <div id="board" class="board"></div>
   </section>
@@ -87,7 +78,7 @@
       <div id="clue-media" class="media"></div>
       <div id="clue-credit" class="credit"></div>
       <div id="clue-hint" class="hint hidden"></div>
-      <div id="clue-tag" class="clue-tag"></div>
+      <div id="clue-tag" class="clue-tag last"></div>
     </div>
 
     <!-- Answer body -->
@@ -128,10 +119,47 @@
 
   <!-- End -->
   <section id="screen-end" class="screen hidden">
-    <h1 class="end-title">Time to count the money!</h1>
-    <div id="end-scores" class="end-scores"></div>
-    <h2 id="end-winner" class="end-winner"></h2>
-    <button id="btn-newgame" class="btn primary">New game</button>
+    <div class="end-top">
+      <h1 class="end-title">Time to count the money!</h1>
+      <div id="end-scores" class="end-scores"></div>
+      <h2 id="end-winner" class="end-winner"></h2>
+    </div>
+    <!-- Highlights of the year, one slide at a time -->
+    <div id="hl" class="hl">
+      <button id="hl-prev" class="hl-arrow" aria-label="Previous">‹</button>
+      <div class="hl-mid">
+        <div id="hl-cat" class="clue-meta"></div>
+        <!-- A bonus question -->
+        <div id="hl-q" class="clue-body hidden">
+          <div id="hl-q-toptag" class="clue-tag"></div>
+          <div class="clue-words">
+            <h2 id="hl-q-prompt" class="clue-prompt"></h2>
+            <div id="hl-q-review" class="review hidden"></div>
+            <ul id="hl-q-bullets" class="clue-bullets"></ul>
+          </div>
+          <div id="hl-q-media" class="media"></div>
+          <div id="hl-q-credit" class="credit"></div>
+          <div id="hl-q-tag" class="clue-tag last"></div>
+        </div>
+        <!-- A highlight, or the answer to a bonus question -->
+        <div id="hl-body" class="answer-body">
+          <div id="hl-media" class="media"></div>
+          <div id="hl-montage" class="hl-montage hidden"></div>
+          <h2 id="hl-text" class="answer-text"></h2>
+          <p id="hl-note" class="answer-note"></p>
+          <p id="hl-date" class="hl-date"></p>
+          <div id="hl-extra" class="answer-extra"></div>
+          <div id="hl-credit" class="credit"></div>
+        </div>
+        <button id="hl-reveal" class="btn primary hidden">Reveal answer</button>
+      </div>
+      <button id="hl-next" class="hl-arrow" aria-label="Next">›</button>
+    </div>
+    <div class="end-foot">
+      <button id="btn-unend" class="btn small ghost">Back to board</button>
+      <div id="hl-dots" class="hl-dots"></div>
+      <button id="btn-newgame" class="btn small ghost">New game</button>
+    </div>
   </section>
 
 </main>
@@ -165,6 +193,52 @@
   </div>
 </div>
 
+<!-- How to play: two slides, opened from the start screen or above the board -->
+<div id="howto" class="howto hidden" role="dialog" aria-modal="true" aria-label="How to play">
+  <section class="howto-slide">
+    <h2>How to play</h2>
+    <div class="howto-main">
+      <div id="howto-board" class="howto-pic mini-board" aria-hidden="true"></div>
+      <ul>
+        <li><b>Two teams</b> take turns picking questions.</li>
+        <li>You have <b><span class="js-secs">75</span> seconds</b> to answer.</li>
+        <li><b>Right answer:</b> you get the points.</li>
+        <li><b>Otherwise:</b> it passes to the other team for half the points.</li>
+        <li><b>AI or Real:</b> no passing and no stealing.</li>
+      </ul>
+    </div>
+  </section>
+  <section class="howto-slide hidden">
+    <h2>Double Jeopardy</h2>
+    <div class="howto-main">
+      <div class="howto-pic howto-x2" aria-hidden="true"><span class="btn x2">Use x2 <small><span class="js-dj">3</span> left</small></span></div>
+      <ul>
+        <li>Each team can use it <b><span class="js-dj">3</span> times</b>.</li>
+        <li>Press <b>Use x2</b> before you pick a question.</li>
+        <li><b>Right answer:</b> you get double the points.</li>
+        <li><b>Otherwise:</b> you lose half the question’s points, and the other team can steal for half.</li>
+      </ul>
+    </div>
+  </section>
+  <div class="howto-foot">
+    <button id="howto-close" class="btn ghost"></button>
+    <div id="howto-dots" class="hl-dots"></div>
+    <button id="howto-next" class="btn primary"></button>
+  </div>
+</div>
+
+<!-- How a category works: opened from the ♫ above it -->
+<div id="cat-help" class="log hidden" role="dialog" aria-labelledby="cat-help-title">
+  <div class="help-card cat-help">
+    <h2 id="cat-help-title"></h2>
+    <div class="cat-help-song">
+      <button id="cat-help-play" class="btn gold"></button>
+    </div>
+    <ol id="cat-help-lines"></ol>
+    <button id="btn-cat-help-close" class="btn primary">Back to board</button>
+  </div>
+</div>
+
 <div id="lightbox" class="lightbox hidden"><img alt=""></div>
 
 <div id="full-help" class="log hidden" role="dialog" aria-label="Full screen">
@@ -180,7 +254,7 @@
 <audio id="sfx-timesup" src="media/timesup.wav" preload="auto"></audio>
 <audio id="sfx-reveal" src="media/reveal.wav" preload="auto"></audio>
 
-<script src="questions.enc.js?v=5f78b9d4"></script>
-<script src="lock.js?v=5f78b9d4"></script>
+<script src="questions.enc.js?v=00af52aa"></script>
+<script src="lock.js?v=00af52aa"></script>
 </body>
 </html>
